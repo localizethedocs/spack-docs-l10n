@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Spack latest\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 20:58+0000\n"
+"POT-Creation-Date: 2026-12-21 17:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,7 +31,7 @@ msgstr ""
 #: ../../../config_yaml.rst:17
 msgid ""
 "Spack's basic configuration options are set in ``config.yaml``. You can see "
-"the default settings by looking at ``etc/spack/defaults/config.yaml``:"
+"the default settings by looking at ``etc/spack/defaults/base/config.yaml``:"
 msgstr ""
 
 #: ../../../config_yaml.rst:20
@@ -43,20 +43,32 @@ msgid ""
 "# sensible defaults out of the box. Spack maintainers should edit this\n"
 "# file to keep it current.\n"
 "#\n"
-"# Users can override these settings by editing files in:\n"
-"#\n"
-"#  * $SPACK_ROOT/etc/spack/     - Spack instance settings\n"
-"#  * ~/.spack/                  - user settings\n"
-"#  * $SPACK_ROOT/etc/spack/site - Spack \"site\" settings. Like instance "
-"settings\n"
-"#                                 but lower priority then user settings.\n"
+"# Users can override these settings in their own configuration files.\n"
+"# See https://spack.readthedocs.io/en/latest/configuration.html.\n"
 "#\n"
 "# -------------------------------------------------------------------------\n"
 "config:\n"
+"  # each location is set to the first value in the list that is defined\n"
+"  # (static strings are always considered defined)\n"
+"  locations:\n"
+"    data:\n"
+"    - \"$SPACK_DATA_HOME\"\n"
+"    - \"$XDG_DATA_HOME/spack\"\n"
+"    - \"~/.local/share/spack\"  # XDG default\n"
+"    state:\n"
+"    - \"$SPACK_STATE_HOME\"\n"
+"    - \"$XDG_STATE_HOME/spack\"\n"
+"    - \"~/.local/state/spack\"  # XDG default\n"
+"    cache:\n"
+"    - \"$SPACK_CACHE_HOME\"\n"
+"    - \"$SPACK_USER_CACHE_PATH\"\n"
+"    - \"$XDG_CACHE_HOME/spack\"\n"
+"    - \"~/.cache/spack\"        # XDG default\n"
+"\n"
 "  # This is the path to the root of the Spack install tree.\n"
 "  # You can use $spack here to refer to the root of the spack instance.\n"
 "  install_tree:\n"
-"    root: $spack/opt/spack\n"
+"    root: $data_home/installs\n"
 "    projections:\n"
 "      all: \"{architecture.platform}-{architecture.target}/{name}-{version}-"
 "{hash}\"\n"
@@ -75,8 +87,8 @@ msgid ""
 "  template_dirs:\n"
 "    - $spack/share/spack/templates\n"
 "\n"
-"  # Directory where licenses should be located\n"
-"  license_dir: $spack/etc/spack/licenses\n"
+"  # Directory where licenses should be located.\n"
+"  license_dir: $data_home/licenses\n"
 "\n"
 "  # Temporary locations Spack can try to use for builds.\n"
 "  #\n"
@@ -90,17 +102,13 @@ msgid ""
 "  #\n"
 "  # Another option that prevents conflicts and potential permission issues "
 "is\n"
-"  # to specify `$user_cache_path/stage`, which ensures each user builds in "
-"their\n"
+"  # to specify `$state_home/stage`, which ensures each user builds in their\n"
 "  # home directory.\n"
 "  #\n"
-"  # A more traditional path uses the value of `$spack/var/spack/stage`, "
-"which\n"
-"  # builds directly inside Spack's instance without staging them in a\n"
-"  # temporary space.  Problems with specifying a path inside a Spack "
-"instance\n"
-"  # are that it precludes its use as a system package and its ability to be\n"
-"  # pip installable.\n"
+"  # If you do Spack builds inside of allocations and want stages to persist\n"
+"  # after those allocations end, you will want to override this and avoid "
+"using\n"
+"  # a temporary directory.\n"
 "  #\n"
 "  # In Spack environment files, chaining onto existing system Spack\n"
 "  # installations, the $env variable can be used to download, cache and "
@@ -120,8 +128,7 @@ msgid ""
 "work.\n"
 "  build_stage:\n"
 "    - $tempdir/$user/spack-stage\n"
-"    - $user_cache_path/stage\n"
-"  # - $spack/var/spack/stage\n"
+"    - $state_home/stage\n"
 "\n"
 "  # Naming format for individual stage directories\n"
 "  stage_name: \"spack-stage-{name}-{version}-{hash}\"\n"
@@ -129,20 +136,26 @@ msgid ""
 "  # Directory in which to run tests and store test results.\n"
 "  # Tests will be stored in directories named by date/time and package\n"
 "  # name/hash.\n"
-"  test_stage: $user_cache_path/test\n"
+"  test_stage: $state_home/test-stage\n"
+"\n"
 "\n"
 "  # Cache directory for already downloaded source tarballs and archived\n"
 "  # repositories. This can be purged with `spack clean --downloads`.\n"
-"  source_cache: $spack/var/spack/cache\n"
+"  source_cache: $data_home/downloads\n"
+"\n"
+"  # Directories Spack uses for its gpg keyring and pre-imported public "
+"keys.\n"
+"  gpg_path: $data_home/gpg\n"
+"  gpg_keys_path: $data_home/gpg-keys\n"
 "\n"
 "\n"
 "  ## Directory where spack managed environments are created and stored\n"
-"  # environments_root: $spack/var/spack/environments\n"
+"  environments_root: $data_home/environments\n"
 "\n"
 "\n"
 "  # Cache directory for miscellaneous files, like the package index.\n"
 "  # This can be purged with `spack clean --misc-cache`\n"
-"  misc_cache: $user_cache_path/cache\n"
+"  misc_cache: $cache_home/$spack_instance_id/cache\n"
 "\n"
 "  # Abort downloads after this many seconds if not data is received.\n"
 "  # Setting this to 0 will disable the timeout.\n"
@@ -284,14 +297,6 @@ msgid ""
 "tree.\n"
 "    type: rpath\n"
 "\n"
-"\n"
-"    # (Experimental) Embed absolute paths of dependent libraries directly in "
-"ELF\n"
-"    # binaries to avoid runtime search. This can improve startup time of\n"
-"    # executables with many dependencies, in particular on slow "
-"filesystems.\n"
-"    bind: false\n"
-"\n"
 "    # Controls the handling of missing dynamic libraries after "
 "installation.\n"
 "    # Options are ignore (default), warn, or error. If set to error, the\n"
@@ -336,46 +341,79 @@ msgstr ""
 
 #: ../../../config_yaml.rst:23
 msgid ""
-"These settings can be overridden in ``etc/spack/config.yaml`` or ``~/.spack/"
-"config.yaml``. See :ref:`configuration-scopes` for details."
-msgstr ""
-
-#: ../../../config_yaml.rst:30
-msgid "``install_tree:root``"
+"These settings can be overridden in ``etc/spack/config.yaml``, or "
+"``~/.config/spack/config.yaml``, or in an active environment. "
+"See :ref:`configuration-scopes` for details."
 msgstr ""
 
 #: ../../../config_yaml.rst:32
-msgid ""
-"The location where Spack will install packages and their dependencies. The "
-"default is ``$spack/opt/spack``."
+msgid "``locations``"
 msgstr ""
 
-#: ../../../config_yaml.rst:36
+#: ../../../config_yaml.rst:34
+msgid ""
+"This section contains sub-keys ``data``, ``state``, and ``cache``. These "
+"settings are used to change where Spack writes data. "
+"See :ref:`where_spack_writes_data`."
+msgstr ""
+
+#: ../../../config_yaml.rst:38
+msgid ""
+"Each of these settings accepts a list of values (or a single string). "
+"Variable substitution is run on each entry in the list, and if all variables "
+"resolve and result in an absolute path, the entry is used. Entries that "
+"resolve to a relative path raise an error, while entries with unset "
+"variables fall through to the next entry. If you want an unset variable to "
+"be treated as an error, use ``::`` to ensure no default entries are used."
+msgstr ""
+
+#: ../../../config_yaml.rst:43
+msgid ""
+"The defaults try e.g. ``SPACK_DATA_HOME``, then ``XDG_DATA_HOME/spack``, "
+"then the XDG default directory for each type (see :ref:`local-config-"
+"overrides`). If a setting is left without any entry, for instance by a "
+"``config::`` override of the whole section, the XDG default directory is "
+"used; ``install_tree:root``, ``source_cache``, ``misc_cache``, ``gpg_path``, "
+"``gpg_keys_path`` and ``environments_root`` likewise fall back to their "
+"default paths under it."
+msgstr ""
+
+#: ../../../config_yaml.rst:47
+msgid "``install_tree:root``"
+msgstr ""
+
+#: ../../../config_yaml.rst:49
+msgid ""
+"The location where Spack will install packages and their dependencies. The "
+"default is ``$data_home/installs``."
+msgstr ""
+
+#: ../../../config_yaml.rst:53
 msgid "``projections``"
 msgstr ""
 
-#: ../../../config_yaml.rst:40
+#: ../../../config_yaml.rst:57
 msgid "Modifying projections of the install tree is strongly discouraged."
 msgstr ""
 
-#: ../../../config_yaml.rst:42
+#: ../../../config_yaml.rst:59
 msgid ""
 "By default, Spack installs all packages into a unique directory relative to "
 "the install tree root with the following layout:"
 msgstr ""
 
-#: ../../../config_yaml.rst:44
+#: ../../../config_yaml.rst:61
 msgid "{architecture.platform}-{architecture.target}/{name}-{version}-{hash}"
 msgstr ""
 
-#: ../../../config_yaml.rst:48
+#: ../../../config_yaml.rst:65
 msgid ""
 "In very rare cases, it may be necessary to reduce the length of this path. "
 "For example, very old versions of the Intel compiler are known to segfault "
 "when input paths are too long:"
 msgstr ""
 
-#: ../../../config_yaml.rst:51
+#: ../../../config_yaml.rst:68
 msgid ""
 ": internal error: ** The compiler has encountered an unexpected problem.\n"
 "** Segmentation violation signal raised. **\n"
@@ -383,7 +421,7 @@ msgid ""
 "assistance."
 msgstr ""
 
-#: ../../../config_yaml.rst:57
+#: ../../../config_yaml.rst:74
 msgid ""
 "Another case is Python and R packages with many runtime dependencies, which "
 "can result in very large ``PYTHONPATH`` and ``R_LIBS`` environment "
@@ -391,13 +429,13 @@ msgid ""
 "preventing processes from starting."
 msgstr ""
 
-#: ../../../config_yaml.rst:60
+#: ../../../config_yaml.rst:77
 msgid ""
 "For this reason, Spack allows users to modify the installation layout "
 "through custom projections. For example:"
 msgstr ""
 
-#: ../../../config_yaml.rst:63
+#: ../../../config_yaml.rst:80
 msgid ""
 "config:\n"
 "  install_tree:\n"
@@ -406,23 +444,23 @@ msgid ""
 "      all: \"{name}/{version}/{hash:16}\""
 msgstr ""
 
-#: ../../../config_yaml.rst:71
+#: ../../../config_yaml.rst:88
 msgid ""
 "would install packages into subdirectories using only the package name, "
 "version, and a hash length of 16 characters."
 msgstr ""
 
-#: ../../../config_yaml.rst:73
+#: ../../../config_yaml.rst:90
 msgid ""
 "Notice that reducing the hash length increases the likelihood of hash "
 "collisions."
 msgstr ""
 
-#: ../../../config_yaml.rst:76
+#: ../../../config_yaml.rst:93
 msgid "``build_stage``"
 msgstr ""
 
-#: ../../../config_yaml.rst:78
+#: ../../../config_yaml.rst:95
 msgid ""
 "Spack is designed to run from a user home directory, and on many systems, "
 "the home directory is a (slow) network file system. On most systems, "
@@ -432,7 +470,7 @@ msgid ""
 "``$user`` to the selected ``build_stage`` path."
 msgstr ""
 
-#: ../../../config_yaml.rst:84
+#: ../../../config_yaml.rst:101
 msgid ""
 "We highly recommend specifying ``build_stage`` paths that distinguish "
 "between staging and other activities to ensure ``spack clean`` does not "
@@ -443,33 +481,33 @@ msgid ""
 "protection."
 msgstr ""
 
-#: ../../../config_yaml.rst:88
+#: ../../../config_yaml.rst:105
 msgid "By default, Spack's ``build_stage`` is configured like this:"
 msgstr ""
 
-#: ../../../config_yaml.rst:90
+#: ../../../config_yaml.rst:107
 msgid ""
 "build_stage:\n"
 "- $tempdir/$user/spack-stage\n"
-"- ~/.spack/stage"
+"- $state_home/stage"
 msgstr ""
 
-#: ../../../config_yaml.rst:96
+#: ../../../config_yaml.rst:113
 msgid ""
 "This can be an ordered list of paths that Spack should search when trying to "
 "find a temporary directory for the build stage. The list is searched in "
 "order, and Spack will use the first directory to which it has write access."
 msgstr ""
 
-#: ../../../config_yaml.rst:99
+#: ../../../config_yaml.rst:116
 msgid ""
-"Specifying `~/.spack/stage` first will ensure each user builds in their home "
-"directory. The historic Spack stage path `$spack/var/spack/stage` will build "
-"directly inside the Spack instance. See :ref:`config-file-variables` for "
-"more on ``$tempdir`` and ``$spack``."
+"Specifying ``$state_home/stage`` first will ensure each user builds in their "
+"home directory. The historic Spack stage path `$spack/var/spack/stage` will "
+"build directly inside the Spack instance. See :ref:`config-file-variables` "
+"for more on ``$tempdir`` and ``$spack``."
 msgstr ""
 
-#: ../../../config_yaml.rst:103
+#: ../../../config_yaml.rst:120
 msgid ""
 "When Spack builds a package, it creates a temporary directory within the "
 "``build_stage``. After the package is successfully installed, Spack deletes "
@@ -477,54 +515,100 @@ msgid ""
 "deleted, but you can manually purge them with ``spack clean --stage``."
 msgstr ""
 
-#: ../../../config_yaml.rst:109
+#: ../../../config_yaml.rst:126
 msgid ""
 "The build will fail if there is no writable directory in the ``build_stage`` "
 "list, where any user- and site-specific setting will be searched first."
 msgstr ""
 
-#: ../../../config_yaml.rst:112
+#: ../../../config_yaml.rst:129
 msgid "``source_cache``"
 msgstr ""
 
-#: ../../../config_yaml.rst:114
+#: ../../../config_yaml.rst:131
 msgid ""
 "Location to cache downloaded tarballs and repositories. By default, these "
-"are stored in ``$spack/var/spack/cache``. These are stored indefinitely by "
+"are stored in ``$data_home/downloads``. These are stored indefinitely by "
 "default and can be purged with ``spack clean --downloads``."
 msgstr ""
 
-#: ../../../config_yaml.rst:121
+#: ../../../config_yaml.rst:138
 msgid "``misc_cache``"
 msgstr ""
 
-#: ../../../config_yaml.rst:123
+#: ../../../config_yaml.rst:140
 msgid ""
 "Temporary directory to store long-lived cache files, such as indices of "
-"packages available in repositories. Defaults to ``~/.spack/cache``. Can be "
-"purged with ``spack clean --misc-cache``."
+"packages available in repositories. Defaults to ``$cache_home/"
+"$spack_instance_id/cache``. Can be purged with ``spack clean --misc-cache``."
 msgstr ""
 
-#: ../../../config_yaml.rst:127
+#: ../../../config_yaml.rst:144
 msgid ""
 "In some cases, e.g., if you work with many Spack instances or many different "
 "versions of Spack, it makes sense to have a cache per instance or per "
 "version. You can do that by changing the value to either:"
 msgstr ""
 
-#: ../../../config_yaml.rst:130
-msgid "``~/.spack/$spack_instance_id/cache`` for per-instance caches, or"
+#: ../../../config_yaml.rst:147
+msgid ""
+"``$cache_home/$spack_instance_id/cache`` for per-instance caches (the "
+"default), or"
 msgstr ""
 
-#: ../../../config_yaml.rst:131
-msgid "``~/.spack/$spack_short_version/cache`` for per-spack-version caches."
+#: ../../../config_yaml.rst:148
+msgid ""
+"``$cache_home/$spack_short_version/cache`` for per-spack-version caches."
 msgstr ""
 
-#: ../../../config_yaml.rst:134
+#: ../../../config_yaml.rst:151
+msgid "``test_stage``"
+msgstr ""
+
+#: ../../../config_yaml.rst:153
+msgid ""
+"Directory in which ``spack test`` runs stand-alone tests and stores their "
+"results. Defaults to ``$state_home/test-stage``. See :ref:`configure-test-"
+"stage`."
+msgstr ""
+
+#: ../../../config_yaml.rst:158
+msgid "``environments_root``"
+msgstr ""
+
+#: ../../../config_yaml.rst:160
+msgid ""
+"Directory in which :ref:`managed environments <environments>` are created. "
+"Defaults to ``$data_home/environments``."
+msgstr ""
+
+#: ../../../config_yaml.rst:164
+msgid "``license_dir``"
+msgstr ""
+
+#: ../../../config_yaml.rst:166
+msgid ""
+"Directory in which Spack looks for the license files of packages that need "
+"one (see :ref:`license`). Defaults to ``$data_home/licenses``."
+msgstr ""
+
+#: ../../../config_yaml.rst:170
+msgid "``gpg_path`` and ``gpg_keys_path``"
+msgstr ""
+
+#: ../../../config_yaml.rst:172
+msgid ""
+"The GnuPG home directory holding Spack's keyring, and the directory of "
+"public keys into which ``spack gpg init`` imports (see :ref:`cmd-spack-"
+"gpg`). They default to ``$data_home/gpg`` and ``$data_home/gpg-keys``. "
+"``gpg_path`` is ignored when :envvar:`SPACK_GNUPGHOME` is set."
+msgstr ""
+
+#: ../../../config_yaml.rst:177
 msgid "``verify_ssl``"
 msgstr ""
 
-#: ../../../config_yaml.rst:136
+#: ../../../config_yaml.rst:179
 msgid ""
 "When set to ``true`` (default), Spack will verify certificates of remote "
 "hosts when making ``ssl`` connections. Set to ``false`` to disable, and "
@@ -532,11 +616,11 @@ msgid ""
 "can expose you to attacks. Use at your own risk."
 msgstr ""
 
-#: ../../../config_yaml.rst:142
+#: ../../../config_yaml.rst:185
 msgid "``ssl_certs``"
 msgstr ""
 
-#: ../../../config_yaml.rst:144
+#: ../../../config_yaml.rst:187
 msgid ""
 "Path to custom certificates for SSL verification. The value can be a "
 "filesystem path, or an environment variable that expands to an absolute file "
@@ -554,11 +638,11 @@ msgid ""
 "prepending the path variable with the Spack configuration variable ``$env``."
 msgstr ""
 
-#: ../../../config_yaml.rst:155
+#: ../../../config_yaml.rst:198
 msgid "``checksum``"
 msgstr ""
 
-#: ../../../config_yaml.rst:157
+#: ../../../config_yaml.rst:200
 msgid ""
 "When set to ``true``, Spack verifies downloaded source code using a checksum "
 "and will refuse to build packages that it cannot verify. Set to ``false`` to "
@@ -566,11 +650,11 @@ msgid ""
 "own risk."
 msgstr ""
 
-#: ../../../config_yaml.rst:163
+#: ../../../config_yaml.rst:206
 msgid "``locks``"
 msgstr ""
 
-#: ../../../config_yaml.rst:165
+#: ../../../config_yaml.rst:208
 msgid ""
 "When set to ``true``, concurrent instances of Spack will use locks to avoid "
 "modifying the install tree, database file, etc. If ``false``, Spack will "
@@ -580,18 +664,18 @@ msgid ""
 "enabling locks."
 msgstr ""
 
-#: ../../../config_yaml.rst:170
+#: ../../../config_yaml.rst:213
 msgid "``dirty``"
 msgstr ""
 
-#: ../../../config_yaml.rst:172
+#: ../../../config_yaml.rst:215
 msgid ""
 "By default, Spack unsets variables in your environment that can change the "
 "way packages build. This includes ``LD_LIBRARY_PATH``, ``CPATH``, "
 "``LIBRARY_PATH``, ``DYLD_LIBRARY_PATH``, and others."
 msgstr ""
 
-#: ../../../config_yaml.rst:175
+#: ../../../config_yaml.rst:218
 msgid ""
 "By default, builds are ``clean``, but on some machines, compilers and other "
 "tools may need custom ``LD_LIBRARY_PATH`` settings to run. You can set "
@@ -600,18 +684,18 @@ msgid ""
 "builds."
 msgstr ""
 
-#: ../../../config_yaml.rst:185
+#: ../../../config_yaml.rst:228
 msgid "``build_jobs``"
 msgstr ""
 
-#: ../../../config_yaml.rst:187
+#: ../../../config_yaml.rst:230
 msgid ""
 "``build_jobs`` sets the default total number of concurrent :term:`build jobs "
 "<build job>` when ``-j`` is not given on the command line. It defaults to "
 "the number of cores available to the process, capped at 16."
 msgstr ""
 
-#: ../../../config_yaml.rst:190
+#: ../../../config_yaml.rst:233
 msgid ""
 "Spack exposes this budget as a :term:`POSIX jobserver <jobserver>` and "
 "forwards it through ``MAKEFLAGS`` to every package's build environment. "
@@ -622,31 +706,31 @@ msgid ""
 "-j<N>``, but it spans all packages rather than one at a time."
 msgstr ""
 
-#: ../../../config_yaml.rst:194
+#: ../../../config_yaml.rst:237
 msgid ""
 "If you work on a shared login node or have a strict ulimit, lower the "
 "default: setting ``build_jobs`` to 4 caps Spack at 4 concurrent build jobs "
 "across all packages. Set ``build_jobs`` to 1 to build serially."
 msgstr ""
 
-#: ../../../config_yaml.rst:197
+#: ../../../config_yaml.rst:240
 msgid ""
 "A ``-j<n>`` on the command line overrides ``build_jobs`` and is honored as-"
 "is, even when it exceeds the number of cores available."
 msgstr ""
 
-#: ../../../config_yaml.rst:199
+#: ../../../config_yaml.rst:242
 msgid ""
 "See :ref:`installing` for the full story, including the ``-p`` / ``--"
 "concurrent-packages`` flag and how to adjust parallelism dynamically while a "
 "build is running."
 msgstr ""
 
-#: ../../../config_yaml.rst:202
+#: ../../../config_yaml.rst:245
 msgid "``ccache``"
 msgstr ""
 
-#: ../../../config_yaml.rst:204
+#: ../../../config_yaml.rst:247
 msgid ""
 "When set to ``true``, Spack will use ccache to cache compiles. This is "
 "useful specifically in two cases: (1) when using ``spack dev-build`` and (2) "
@@ -654,7 +738,7 @@ msgid ""
 "``false``."
 msgstr ""
 
-#: ../../../config_yaml.rst:208
+#: ../../../config_yaml.rst:251
 msgid ""
 "When enabled, Spack will look inside your ``PATH`` for a ``ccache`` "
 "executable and stop if it is not found. Some systems come with ``ccache``, "
@@ -667,130 +751,59 @@ msgid ""
 "3761#issuecomment-294352232)."
 msgstr ""
 
-#: ../../../config_yaml.rst:219
+#: ../../../config_yaml.rst:262
 msgid "``shared_linking:type``"
 msgstr ""
 
-#: ../../../config_yaml.rst:221
+#: ../../../config_yaml.rst:264
 msgid ""
 "Controls whether Spack embeds ``RPATH`` or ``RUNPATH`` attributes in ELF "
 "binaries so that they can find their dependencies. This has no effect on "
 "macOS. Two options are allowed:"
 msgstr ""
 
-#: ../../../config_yaml.rst:225
+#: ../../../config_yaml.rst:268
 msgid ""
 "``rpath`` uses ``RPATH`` and forces the ``--disable-new-tags`` flag to be "
 "passed to the linker."
 msgstr ""
 
-#: ../../../config_yaml.rst:226
+#: ../../../config_yaml.rst:269
 msgid ""
 "``runpath`` uses ``RUNPATH`` and forces the ``--enable-new-tags`` flag to be "
 "passed to the linker."
 msgstr ""
 
-#: ../../../config_yaml.rst:228
+#: ../../../config_yaml.rst:271
 msgid ""
 "``RPATH`` search paths have higher precedence than ``LD_LIBRARY_PATH``, and "
 "``ld.so`` will search for libraries in transitive RPATHs of parent objects."
 msgstr ""
 
-#: ../../../config_yaml.rst:230
+#: ../../../config_yaml.rst:273
 msgid ""
 "``RUNPATH`` search paths have lower precedence than ``LD_LIBRARY_PATH``, and "
 "``ld.so`` will ONLY search for dependencies in the ``RUNPATH`` of the "
 "loading object."
 msgstr ""
 
-#: ../../../config_yaml.rst:232
+#: ../../../config_yaml.rst:275
 msgid "DO NOT MIX the two options within the same install tree."
 msgstr ""
 
-#: ../../../config_yaml.rst:235
+#: ../../../config_yaml.rst:278
 msgid "``shared_linking:bind``"
 msgstr ""
 
-#: ../../../config_yaml.rst:237
-msgid ""
-"This is an *experimental option* that controls whether Spack embeds absolute "
-"paths to needed shared libraries in ELF executables and shared libraries on "
-"Linux. Setting this option to ``true`` has two advantages:"
+#: ../../../config_yaml.rst:280
+msgid "This option is deprecated and has no effect."
 msgstr ""
 
-#: ../../../config_yaml.rst:240
-msgid ""
-"**Improved startup time**: when running an executable, the dynamic loader "
-"does not have to search for needed libraries. They are loaded directly."
-msgstr ""
-
-#: ../../../config_yaml.rst:242
-msgid ""
-"**Reliability**: libraries loaded at runtime are those that were linked "
-"during the build. This minimizes the risk of accidentally picking up system "
-"libraries."
-msgstr ""
-
-#: ../../../config_yaml.rst:245
-msgid ""
-"In the current implementation, Spack sets the soname (shared object name) of "
-"libraries to their install path upon installation. This has two implications:"
-msgstr ""
-
-#: ../../../config_yaml.rst:248
-msgid ""
-"Binding does not apply to libraries installed *before* the option was "
-"enabled."
-msgstr ""
-
-#: ../../../config_yaml.rst:249
-msgid ""
-"Disabling the option does *not* prevent binding of libraries installed when "
-"the option was still enabled."
-msgstr ""
-
-#: ../../../config_yaml.rst:251
-msgid "It is also worth noting that:"
-msgstr ""
-
-#: ../../../config_yaml.rst:253
-msgid ""
-"Applications relying on ``dlopen(3)`` will continue to work, even when they "
-"open a library by name. This is because RPATHs are retained in binaries also "
-"when ``bind`` is enabled."
-msgstr ""
-
-#: ../../../config_yaml.rst:255
-msgid ""
-"``LD_PRELOAD`` continues to work for the typical use case of overriding "
-"symbols, such as preloading a library with a more efficient ``malloc``. "
-"However, the preloaded library will be loaded *in addition to*, rather than "
-"*in place of*, another library with the same name -- which can be "
-"problematic in rare cases where libraries rely on a particular ``init`` or "
-"``fini`` order."
-msgstr ""
-
-#: ../../../config_yaml.rst:260
-msgid ""
-"In some cases, packages provide *stub libraries* that only contain an "
-"interface for linking but lack an implementation for runtime. An example of "
-"this is ``libcuda.so``, provided by the CUDA toolkit; it can be used to link "
-"against, but the library needed at runtime is the one installed with the "
-"CUDA driver. To avoid binding those libraries, they can be marked as non-"
-"bindable using a property in the package:"
-msgstr ""
-
-#: ../../../config_yaml.rst:264
-msgid ""
-"class Example(Package):\n"
-"    non_bindable_shared_objects = [\"libinterface.so\"]"
-msgstr ""
-
-#: ../../../config_yaml.rst:270
+#: ../../../config_yaml.rst:283
 msgid "``install_status``"
 msgstr ""
 
-#: ../../../config_yaml.rst:272
+#: ../../../config_yaml.rst:285
 msgid ""
 "When set to ``true``, Spack will show information about its current progress "
 "as well as the current and total package numbers. Progress is shown both in "
@@ -798,7 +811,7 @@ msgid ""
 "progress information."
 msgstr ""
 
-#: ../../../config_yaml.rst:276
+#: ../../../config_yaml.rst:289
 msgid ""
 "To work properly, this requires your terminal to reset its title after Spack "
 "has finished its work; otherwise, Spack's status information will remain in "
@@ -806,11 +819,11 @@ msgid ""
 "this way and clear Spack's status information."
 msgstr ""
 
-#: ../../../config_yaml.rst:280
+#: ../../../config_yaml.rst:293
 msgid "``aliases``"
 msgstr ""
 
-#: ../../../config_yaml.rst:282
+#: ../../../config_yaml.rst:295
 msgid ""
 "Aliases can be used to define new Spack commands. They can be either "
 "shortcuts for longer commands or include specific arguments for convenience. "
@@ -819,7 +832,7 @@ msgid ""
 "``install -v``:"
 msgstr ""
 
-#: ../../../config_yaml.rst:286
+#: ../../../config_yaml.rst:299
 msgid ""
 "aliases:\n"
 "  inst: install -v"
@@ -837,10 +850,10 @@ msgstr ""
 msgid "install_tree (config.yaml)"
 msgstr ""
 
-#: ../../../config_yaml.rst:181
+#: ../../../config_yaml.rst:224
 msgid "build_jobs (config.yaml)"
 msgstr ""
 
-#: ../../../config_yaml.rst:214
+#: ../../../config_yaml.rst:257
 msgid "shared_linking (config.yaml)"
 msgstr ""

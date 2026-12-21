@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Spack latest\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 20:58+0000\n"
+"POT-Creation-Date: 2026-12-21 17:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,6 +74,15 @@ msgstr ""
 #: spack.installer.core.PackageInstaller.binary_cache_for_spec:1
 msgid ""
 "Per-spec buildcache mirrors; populated in install() from the binary index."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/core.py:docstring of
+#: spack.installer.PackageInstaller.deferred_garbage:1
+#: spack.installer.core.PackageInstaller.deferred_garbage:1
+msgid ""
+"A list of directories to be removed after the event loop exits; this is "
+"deferred to avoid that the event loop blocks on removing a large prefix "
+"while builds are running."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/core.py:docstring of
@@ -299,7 +308,8 @@ msgstr ""
 msgid "Abstract base for controlling build concurrency."
 msgstr ""
 
-#: ../../../spack.installer.rst:0
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.install_job:0 ../../../spack.installer.rst:0
 msgid "Parameters"
 msgstr ""
 
@@ -483,6 +493,11 @@ msgid ""
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/base.py:docstring of
+#: spack.installer.base.Tee.echo:1
+msgid "Whether echoing is enabled before the parent sends anything"
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/base.py:docstring of
 #: spack.installer.base.Tee.log_path:1
 msgid "The path of the log file"
 msgstr ""
@@ -507,7 +522,7 @@ msgstr ""
 #: spack.installer.build:3
 msgid ""
 "This module holds everything that runs in (or directly manages) a single "
-"build's child process: the :func:`worker_function` entry point, the install "
+"build's child process: the :func:`install_job` entry point, the install "
 "steps it drives, and the loop-side :class:`ChildInfo` handle the parent uses "
 "to talk to the child. See :mod:`spack.installer` for the overall design."
 msgstr ""
@@ -517,6 +532,12 @@ msgstr ""
 msgid ""
 "Plain data describing a single build to be launched: the input of a build "
 "launcher."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.BuildRequest.echo:1
+msgid ""
+"Whether the build forwards its output to the parent process from the start"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
@@ -561,20 +582,21 @@ msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.BuildRequest.stop_at:1
-msgid "Alias for field number 15"
+msgid "Alias for field number 16"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.BuildRequest.stop_before:1
-msgid "Alias for field number 14"
+msgid "Alias for field number 15"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.ChildInfo:1
 msgid ""
 "Loop-side handle to a running build: the child process and its IPC channels. "
-"Owns the prefix write lock while the build runs; on success ownership "
-"transfers to the pending ``AddSpecAction`` DB insert."
+"Owns the prefix write lock and the prefix pivot while the build runs; on "
+"success ownership of the lock transfers to the pending ``AddSpecAction`` DB "
+"insert."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
@@ -587,7 +609,14 @@ msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.ChildInfo.exit_code:1
-msgid "Exit code reported by the build as its last state message."
+msgid ""
+"Exit code the build reported as its last state message; an error until it "
+"does."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.ChildInfo.pivoter:1
+msgid "Moves and removes the prefix directory"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
@@ -614,12 +643,28 @@ msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.PrefixPivoter:1
-msgid "Manages the installation prefix of a build."
+msgid ""
+"Removes and moves aside the install prefix of a spec, using operations that "
+"are not blocking the event loop. It does not perform recursive removal, "
+"which is done either in the build process or as a cleanup after install has "
+"finished."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.PrefixPivoter.keep_prefix:1
-msgid "Whether to keep a failed installation prefix"
+#: spack.installer.build.PrefixPivoter.finish:1
+msgid ""
+"Called after the build has exited. If keep is False, a cheap attempt to "
+"remove the prefix is made, and if that fails the prefix is moved to a "
+"temporary location for the caller to remove, once the event loop exits. The "
+"original prefix is then put back. The optional return value is a path to a "
+"garbage dir to be removed later."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.PrefixPivoter.start:1
+msgid ""
+"Move an existing prefix to a temporary location, so that the build starts "
+"fresh."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
@@ -659,6 +704,34 @@ msgid "the path to the build packages directory"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.install_job:1
+msgid ""
+"Entry point of the process of an install job. Installs the requested spec, "
+"sending state updates and build output back to the parent process."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.install_job:4
+msgid "Description of the build to perform"
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.install_job:5
+msgid ""
+"Sets MAKEFLAGS in this process, so that the build uses Spack's jobserver"
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.install_job:7
+msgid "The other arguments are those of ``_enter_job``."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
+#: spack.installer.build.keeps_prefix:1
+msgid "Return whether the install prefix should be kept."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
 #: spack.installer.build.send_exit:1
 msgid ""
 "Send the exit code: the last message, sent after the build's last write to "
@@ -681,51 +754,8 @@ msgid "Send a state update message."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.start_build:1
-msgid "Start a new build in a child process."
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:1
-msgid ""
-"Function run in the build child process. Installs the requested spec, "
-"sending state updates and build output back to the parent process."
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:4
-msgid "Description of the build to perform"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:5
-msgid "Connection to send state updates to"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:6
-msgid "Connection to send build output to"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:7
-msgid "Read end of the control pipe; the parent sends echo on/off here"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:8
-msgid "Write end of the control pipe; used to stop the tee thread on POSIX"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:9
-msgid ""
-"Sets MAKEFLAGS in this process, so that the build uses Spack's jobserver"
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/build.py:docstring of
-#: spack.installer.build.worker_function:10
-msgid "Global state to restore"
+#: spack.installer.build.start_job:1
+msgid "Start a new job in a child process."
 msgstr ""
 
 #: ../../../spack.installer.rst:32
@@ -1083,6 +1113,11 @@ msgid ""
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
+#: spack.installer.schedule.ScheduleResult.externals:1
+msgid "Actions to add externals to the DB; they own the prefix write lock."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
 #: spack.installer.schedule.ScheduleResult.newly_installed:1
 msgid ""
 "``(dag_hash, spec, lock)`` triples found already installed by another "
@@ -1119,32 +1154,34 @@ msgid ""
 "both the DB read lock and the prefix lock, checks whether another process "
 "has already installed the spec. If so, captures it as newly_installed "
 "(caller enqueues parents) and keeps a read lock on the prefix to prevent "
-"concurrent uninstall. Otherwise, acquires a jobserver token if needed and "
-"adds the (dag_hash, lock) pair to to_start (caller launches the build)."
-msgstr ""
-
-#: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:13
-msgid "List of dag hashes pending installation; modified in-place."
+"concurrent uninstall. An external is not built, so it is captured in "
+"externals without taking up capacity or a jobserver token. Otherwise, "
+"acquires a jobserver token if needed and adds the (dag_hash, lock) pair to "
+"to_start (caller launches the build)."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
 #: spack.installer.schedule.schedule_builds:14
-msgid "The build dependency graph; used for node lookup and parent enqueueing."
+msgid "List of dag hashes pending installation; modified in-place."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
 #: spack.installer.schedule.schedule_builds:15
-msgid "The local store for installs."
+msgid "The build dependency graph; used for node lookup and parent enqueueing."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
 #: spack.installer.schedule.schedule_builds:16
-msgid "Set of dag hashes to overwrite even if already installed."
+msgid "The local store for installs."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
 #: spack.installer.schedule.schedule_builds:17
+msgid "Set of dag hashes to overwrite even if already installed."
+msgstr ""
+
+#: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
+#: spack.installer.schedule.schedule_builds:18
 msgid ""
 "Timestamp (from time.time()) at which the overwrite install was requested. A "
 "spec in ``overwrite`` whose DB installation_time >= overwrite_time was "
@@ -1153,22 +1190,22 @@ msgid ""
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:20
+#: spack.installer.schedule.schedule_builds:21
 msgid "Maximum number of new builds to add to to_start in this call."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:21
+#: spack.installer.schedule.schedule_builds:22
 msgid "True if a jobserver token is required for the first new build."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:22
+#: spack.installer.schedule.schedule_builds:23
 msgid "Jobserver for acquiring tokens."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:23
+#: spack.installer.schedule.schedule_builds:24
 msgid ""
 "Set of dag hashes to mark explicit in the DB if found already installed."
 msgstr ""
@@ -1178,10 +1215,8 @@ msgid "Returns"
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/schedule.py:docstring of
-#: spack.installer.schedule.schedule_builds:25
-msgid ""
-"A :class:`ScheduleResult` with ``blocked``, ``to_start``, and "
-"``newly_installed`` fields; see :class:`ScheduleResult` for field semantics."
+#: spack.installer.schedule.schedule_builds:26
+msgid "A :class:`ScheduleResult`; see its fields for their semantics."
 msgstr ""
 
 #: ../../../spack.installer.rst:59
@@ -1258,7 +1293,9 @@ msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/ui.py:docstring of
 #: spack.installer.ui.InstallerUI.on_build_added:1
-msgid "A build was started, or a spec was found installed by another process."
+msgid ""
+"A build is about to start, or a spec was found installed by another process. "
+"Returns whether the build forwards its output from the start."
 msgstr ""
 
 #: ../../../_spack_root/lib/spack/spack/installer/ui.py:docstring of

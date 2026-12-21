@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Spack latest\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 14:01+0000\n"
+"POT-Creation-Date: 2026-12-21 17:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -88,14 +88,14 @@ msgid ""
 "yaml.org>`_. Here is an example ``config.yaml`` file:"
 msgstr ""
 
-#: ../../../configuration.rst:37 ../../../configuration.rst:320
+#: ../../../configuration.rst:37 ../../../configuration.rst:334
 msgid ""
 "config:\n"
 "  install_tree:\n"
-"    root: $spack/opt/spack\n"
+"    root: $data_home/installs\n"
 "  build_stage:\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage"
+"  - $state_home/stage"
 msgstr ""
 
 #: ../../../configuration.rst:46
@@ -144,8 +144,8 @@ msgstr ""
 msgid ""
 "**site**: Stored in ``$(prefix)/etc/spack/site/``. Settings here affect only "
 "*this instance* of Spack, and they override the defaults and system scopes. "
-"The site scope is intended for site-wide settings on multi-user machines (e."
-"g., for a common Spack instance)."
+"The site scope is intended for site-wide settings on multi-user machines "
+"(e.g., for a common Spack instance)."
 msgstr ""
 
 #: ../../../configuration.rst:83
@@ -157,9 +157,9 @@ msgstr ""
 
 #: ../../../configuration.rst:87
 msgid ""
-"**user**: Stored in the home directory: ``~/.spack/``. These settings affect "
-"all instances of Spack and take higher precedence than site, system, plugin, "
-"or defaults scopes."
+"**user**: Stored in the home directory: ``~/.config/spack/``. These settings "
+"affect all instances of Spack and take higher precedence than site, system, "
+"plugin, or defaults scopes."
 msgstr ""
 
 #: ../../../configuration.rst:90
@@ -195,7 +195,19 @@ msgid ""
 "precedence over all other scopes."
 msgstr ""
 
-#: ../../../configuration.rst:105
+#: ../../../configuration.rst:107
+msgid ""
+"Spack may create a ``layout`` scope in ``$(prefix)/etc/spack/layout/`` for "
+"generated settings associated with migration or isolation. It sits just "
+"above ``defaults``, but below ``system``, ``site``, ``plugin``, ``user``, "
+"and ``spack``. A fresh Spack instance has no layout scope; it is created "
+"only when needed. The directory and its files take their permissions from ``$"
+"(prefix)/etc/spack/`` rather than from the umask of whoever ran the command, "
+"so that other users of a shared instance can read them. "
+"See :ref:`where_spack_writes_data`."
+msgstr ""
+
+#: ../../../configuration.rst:113
 msgid ""
 "Each configuration directory may contain several configuration files, such "
 "as ``config.yaml``, ``packages.yaml``, or ``mirrors.yaml``. When "
@@ -203,7 +215,7 @@ msgid ""
 "lower-precedence settings."
 msgstr ""
 
-#: ../../../configuration.rst:108
+#: ../../../configuration.rst:116
 msgid ""
 "All of these except ``spack`` and ``defaults`` are initially empty, so you "
 "don't have to think about the others unless you need them. The most commonly "
@@ -212,21 +224,32 @@ msgid ""
 "with the ``spack config scopes`` command::"
 msgstr ""
 
-#: ../../../configuration.rst:112
+#: ../../../configuration.rst:120
 msgid ""
 "> spack config scopes -p\n"
-"Scope            Path\n"
+"Scope                  Path\n"
 "command_line\n"
-"spack            /home/username/spack/etc/spack\n"
-"user             /home/username/.spack/\n"
-"site             /home/username/spack/etc/spack/site/\n"
-"defaults         /home/username/spack/etc/spack/defaults/\n"
-"defaults:darwin  /home/username/spack/etc/spack/defaults/darwin/\n"
-"defaults:base    /home/username/spack/etc/spack/defaults/base/\n"
+"spack                  /home/username/spack/etc/spack/\n"
+"spack:isolate          /home/username/spack/etc/spack/isolate/\n"
+"spack:standard_scopes  /home/username/spack/etc/spack/standard_scopes/\n"
+"user                   /home/username/.config/spack/\n"
+"site                   /home/username/spack/etc/spack/site/\n"
+"system                 /etc/spack/\n"
+"layout                 /home/username/spack/etc/spack/layout/\n"
+"defaults               /home/username/spack/etc/spack/defaults/\n"
+"defaults:darwin        /home/username/spack/etc/spack/defaults/darwin/\n"
+"defaults:base          /home/username/spack/etc/spack/defaults/base/\n"
 "_builtin"
 msgstr ""
 
-#: ../../../configuration.rst:123
+#: ../../../configuration.rst:135
+msgid ""
+"``spack:isolate`` and ``spack:standard_scopes`` hold the ``include.yaml`` "
+"files that define the other scopes (see :ref:`include-yaml`); they are "
+"listed because they are included, but normally hold no settings of their own."
+msgstr ""
+
+#: ../../../configuration.rst:137
 msgid ""
 "Commands that modify scopes (e.g., ``spack compilers``, ``spack repo``, "
 "``spack external find``, etc.) take a ``--scope=<name>`` parameter that you "
@@ -234,11 +257,11 @@ msgid ""
 "highest-precedence available scope that is not read-only (like `defaults`)."
 msgstr ""
 
-#: ../../../configuration.rst:131
+#: ../../../configuration.rst:145
 msgid "Custom scopes"
 msgstr ""
 
-#: ../../../configuration.rst:133
+#: ../../../configuration.rst:147
 msgid ""
 "You may add configuration scopes directly on the command line with the ``--"
 "config-scope`` argument, or ``-C`` for short. Custom command-line scopes "
@@ -246,17 +269,17 @@ msgid ""
 "``site``, ``user``, and ``spack`` scopes,"
 msgstr ""
 
-#: ../../../configuration.rst:136
+#: ../../../configuration.rst:150
 msgid ""
 "For example, the following adds two configuration scopes, named ``scope-a`` "
 "and ``scope-b``, to a ``spack spec`` command:"
 msgstr ""
 
-#: ../../../configuration.rst:138
+#: ../../../configuration.rst:152
 msgid "$ spack -C ~/myscopes/scope-a -C ~/myscopes/scope-b spec ncurses"
 msgstr ""
 
-#: ../../../configuration.rst:142
+#: ../../../configuration.rst:156
 msgid ""
 "Custom scopes come *after* the ``spack`` command and *before* the "
 "subcommand, and they specify a single path to a directory containing "
@@ -265,23 +288,23 @@ msgid ""
 "``packages.yaml``, etc.)."
 msgstr ""
 
-#: ../../../configuration.rst:145
+#: ../../../configuration.rst:159
 msgid "If multiple scopes are provided:"
 msgstr ""
 
-#: ../../../configuration.rst:147
+#: ../../../configuration.rst:161
 msgid "Each must be preceded with the ``--config-scope`` or ``-C`` flag."
 msgstr ""
 
-#: ../../../configuration.rst:148
+#: ../../../configuration.rst:162
 msgid "They must be ordered from lowest to highest precedence."
 msgstr ""
 
-#: ../../../configuration.rst:151
+#: ../../../configuration.rst:165
 msgid "Example: scopes for release and development"
 msgstr ""
 
-#: ../../../configuration.rst:153
+#: ../../../configuration.rst:167
 msgid ""
 "Suppose that you need to support simultaneous building of release and "
 "development versions of ``mypackage``, where ``mypackage`` depends on ``pkg-"
@@ -289,11 +312,11 @@ msgid ""
 "files:"
 msgstr ""
 
-#: ../../../configuration.rst:156
+#: ../../../configuration.rst:170
 msgid "``~/myscopes/release/packages.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:156
+#: ../../../configuration.rst:170
 msgid ""
 "packages:\n"
 "  mypackage:\n"
@@ -304,11 +327,11 @@ msgid ""
 "    prefer: [\"@0.8\"]"
 msgstr ""
 
-#: ../../../configuration.rst:168
+#: ../../../configuration.rst:182
 msgid "``~/myscopes/develop/packages.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:168
+#: ../../../configuration.rst:182
 msgid ""
 "packages:\n"
 "  mypackage:\n"
@@ -319,7 +342,7 @@ msgid ""
 "    prefer: [\"@develop\"]"
 msgstr ""
 
-#: ../../../configuration.rst:180
+#: ../../../configuration.rst:194
 msgid ""
 "You can switch between ``release`` and ``develop`` configurations using "
 "configuration arguments. You would type ``spack -C ~/myscopes/release`` when "
@@ -328,11 +351,11 @@ msgid ""
 "you want to build all of these packages at the ``develop`` version."
 msgstr ""
 
-#: ../../../configuration.rst:184
+#: ../../../configuration.rst:198
 msgid "Example: swapping MPI providers"
 msgstr ""
 
-#: ../../../configuration.rst:186
+#: ../../../configuration.rst:200
 msgid ""
 "Suppose that you need to build two software packages, ``pkg-a`` and ``pkg-"
 "b``. For ``pkg-b`` you want a newer Python version and a different MPI "
@@ -340,11 +363,11 @@ msgid ""
 "scopes for use with ``pkg-a`` and ``pkg-b``:"
 msgstr ""
 
-#: ../../../configuration.rst:190
+#: ../../../configuration.rst:204
 msgid "``~/myscopes/pkg-a/packages.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:190
+#: ../../../configuration.rst:204
 msgid ""
 "packages:\n"
 "  python:\n"
@@ -353,11 +376,11 @@ msgid ""
 "    require: [openmpi]"
 msgstr ""
 
-#: ../../../configuration.rst:200
+#: ../../../configuration.rst:214
 msgid "``~/myscopes/pkg-b/packages.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:200
+#: ../../../configuration.rst:214
 msgid ""
 "packages:\n"
 "  python:\n"
@@ -366,15 +389,15 @@ msgid ""
 "    require: [mpich]"
 msgstr ""
 
-#: ../../../configuration.rst:216
+#: ../../../configuration.rst:230
 msgid "Plugin scopes"
 msgstr ""
 
-#: ../../../configuration.rst:219
+#: ../../../configuration.rst:233
 msgid "Python version >= 3.8 is required to enable plugin configuration."
 msgstr ""
 
-#: ../../../configuration.rst:221
+#: ../../../configuration.rst:235
 msgid ""
 "Spack can be made aware of configuration scopes that are installed as part "
 "of a Python package. To do so, register a function that returns the scope's "
@@ -382,7 +405,7 @@ msgid ""
 "``my_package`` that includes Spack configurations:"
 msgstr ""
 
-#: ../../../configuration.rst:225
+#: ../../../configuration.rst:239
 msgid ""
 "my-package/\n"
 "├── src\n"
@@ -393,26 +416,26 @@ msgid ""
 "└── pyproject.toml"
 msgstr ""
 
-#: ../../../configuration.rst:235
+#: ../../../configuration.rst:249
 msgid ""
 "Adding the following to ``my_package``'s ``pyproject.toml`` will make "
 "``my_package``'s ``spack/`` configurations visible to Spack when "
 "``my_package`` is installed:"
 msgstr ""
 
-#: ../../../configuration.rst:237
+#: ../../../configuration.rst:251
 msgid ""
 "[project.entry_points.\"spack.config\"]\n"
 "my_package = \"my_package:get_config_path\""
 msgstr ""
 
-#: ../../../configuration.rst:242
+#: ../../../configuration.rst:256
 msgid ""
 "The function ``my_package.get_config_path`` (matching the entry point "
 "definition) in ``my_package/__init__.py`` might look like:"
 msgstr ""
 
-#: ../../../configuration.rst:244
+#: ../../../configuration.rst:258
 msgid ""
 "import importlib.resources\n"
 "\n"
@@ -423,34 +446,34 @@ msgid ""
 "        return str(dirname)"
 msgstr ""
 
-#: ../../../configuration.rst:259
+#: ../../../configuration.rst:273
 msgid "Platform-specific Configuration"
 msgstr ""
 
-#: ../../../configuration.rst:263
+#: ../../../configuration.rst:277
 msgid ""
 "Prior to v1.0, each scope above -- except environment scopes -- had a "
 "corresponding platform-specific scope (e.g., ``defaults/linux``, ``system/"
-"windows``). This can now be accomplished through a suitably placed :ref:"
-"`include.yaml <include-yaml>` file."
+"windows``). This can now be accomplished through a suitably "
+"placed :ref:`include.yaml <include-yaml>` file."
 msgstr ""
 
-#: ../../../configuration.rst:266
+#: ../../../configuration.rst:280
 msgid ""
 "There is often a need for platform-specific configuration settings. For "
 "example, on most platforms, GCC is the preferred compiler. However, on macOS "
 "(darwin), Clang often works for more packages, and is set as the default "
 "compiler. This configuration is set in ``$(prefix)/etc/spack/defaults/darwin/"
-"packages.yaml``, which is included by ``$(prefix)/etc/spack/defaults/include."
-"yaml``. Since it is an included configuration of the ``defaults`` scope, "
-"settings in the ``defaults`` scope will take precedence."
+"packages.yaml``, which is included by ``$(prefix)/etc/spack/defaults/"
+"include.yaml``. Since it is an included configuration of the ``defaults`` "
+"scope, settings in the ``defaults`` scope will take precedence."
 msgstr ""
 
-#: ../../../configuration.rst:272
+#: ../../../configuration.rst:286
 msgid "For example, if ``$(prefix)/etc/spack/defaults/include.yaml`` contains:"
 msgstr ""
 
-#: ../../../configuration.rst:274
+#: ../../../configuration.rst:288
 msgid ""
 "include:\n"
 "- path: \"${platform}\"\n"
@@ -458,22 +481,22 @@ msgid ""
 "- path: base"
 msgstr ""
 
-#: ../../../configuration.rst:281
+#: ../../../configuration.rst:295
 msgid ""
-"then, on macOS (``darwin``), configuration settings for files under the "
-"``$(prefix)/etc/spack/defaults/darwin`` directory would be picked up if they "
+"then, on macOS (``darwin``), configuration settings for files under the ``$"
+"(prefix)/etc/spack/defaults/darwin`` directory would be picked up if they "
 "are present. Because ``${platform}`` is above the ``base`` include in the "
 "list, ``${platform}`` settings will override anything in ``base`` if there "
 "are conflicts."
 msgstr ""
 
-#: ../../../configuration.rst:286
+#: ../../../configuration.rst:300
 msgid ""
 "You can get the name to use for ``<platform>`` by running ``spack arch --"
 "platform``."
 msgstr ""
 
-#: ../../../configuration.rst:288
+#: ../../../configuration.rst:302
 msgid ""
 "Platform-specific configuration files can similarly be set up for any other "
 "scope by creating an ``include.yaml`` similar to the one above for "
@@ -482,11 +505,11 @@ msgid ""
 "the configurations."
 msgstr ""
 
-#: ../../../configuration.rst:295
+#: ../../../configuration.rst:309
 msgid "Scope Precedence"
 msgstr ""
 
-#: ../../../configuration.rst:297
+#: ../../../configuration.rst:311
 msgid ""
 "When Spack queries for configuration parameters, it searches in higher-"
 "precedence scopes first. So, settings in a higher-precedence file can "
@@ -497,69 +520,69 @@ msgid ""
 "the ``::`` notation for keys (see :ref:`config-overrides` below)."
 msgstr ""
 
-#: ../../../configuration.rst:304
+#: ../../../configuration.rst:318
 msgid ""
 "Settings in a scope take precedence over those provided in any included "
 "configuration files (i.e., files listed in :ref:`include.yaml <include-"
 "yaml>` or an ``include:`` section in ``spack.yaml``)."
 msgstr ""
 
-#: ../../../configuration.rst:306
+#: ../../../configuration.rst:320
 msgid ""
 "There are also special notations for string concatenation and precedence "
 "override:"
 msgstr ""
 
-#: ../../../configuration.rst:308
+#: ../../../configuration.rst:322
 msgid ""
 "``+:`` will force *prepending* strings or lists. For lists, this is the "
 "default behavior."
 msgstr ""
 
-#: ../../../configuration.rst:310
+#: ../../../configuration.rst:324
 msgid "``-:`` works similarly, but for *appending* values."
 msgstr ""
 
-#: ../../../configuration.rst:312
+#: ../../../configuration.rst:326
 msgid "See :ref:`config-prepend-append` for more details."
 msgstr ""
 
-#: ../../../configuration.rst:315
+#: ../../../configuration.rst:329
 msgid "Simple keys"
 msgstr ""
 
-#: ../../../configuration.rst:317
+#: ../../../configuration.rst:331
 msgid ""
 "Let's look at an example of overriding a single key in a Spack configuration "
 "file. If your configurations look like this:"
 msgstr ""
 
-#: ../../../configuration.rst:320 ../../../configuration.rst:451
+#: ../../../configuration.rst:334 ../../../configuration.rst:465
 msgid "``$(prefix)/etc/spack/defaults/config.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:332 ../../../configuration.rst:366
-#: ../../../configuration.rst:390 ../../../configuration.rst:413
-#: ../../../configuration.rst:433 ../../../configuration.rst:463
-#: ../../../configuration.rst:494
-msgid "``~/.spack/config.yaml``"
+#: ../../../configuration.rst:346 ../../../configuration.rst:380
+#: ../../../configuration.rst:404 ../../../configuration.rst:427
+#: ../../../configuration.rst:447 ../../../configuration.rst:477
+#: ../../../configuration.rst:508
+msgid "``~/.config/spack/config.yaml``"
 msgstr ""
 
-#: ../../../configuration.rst:332
+#: ../../../configuration.rst:346
 msgid ""
 "config:\n"
 "  install_tree:\n"
 "    root: /some/other/directory"
 msgstr ""
 
-#: ../../../configuration.rst:341
+#: ../../../configuration.rst:355
 msgid ""
 "Spack will only override ``install_tree`` in the ``config`` section, and "
 "will take the site preferences for other settings. You can see the final, "
 "combined configuration with the ``spack config get <configtype>`` command:"
 msgstr ""
 
-#: ../../../configuration.rst:344
+#: ../../../configuration.rst:358
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -567,14 +590,14 @@ msgid ""
 "    root: /some/other/directory\n"
 "  build_stage:\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage"
+"  - $state_home/stage"
 msgstr ""
 
-#: ../../../configuration.rst:359
+#: ../../../configuration.rst:373
 msgid "String Concatenation"
 msgstr ""
 
-#: ../../../configuration.rst:361
+#: ../../../configuration.rst:375
 msgid ""
 "Above, the user ``config.yaml`` *completely* overrides specific settings in "
 "the default ``config.yaml``. Sometimes, it is useful to add a suffix/prefix "
@@ -583,20 +606,20 @@ msgid ""
 "example:"
 msgstr ""
 
-#: ../../../configuration.rst:366
+#: ../../../configuration.rst:380
 msgid ""
 "config:\n"
 "  install_tree:\n"
 "    root-: /my/custom/suffix/"
 msgstr ""
 
-#: ../../../configuration.rst:375
+#: ../../../configuration.rst:389
 msgid ""
 "Spack will then append to the lower-precedence configuration under the "
 "``root`` key:"
 msgstr ""
 
-#: ../../../configuration.rst:377
+#: ../../../configuration.rst:391
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -604,25 +627,25 @@ msgid ""
 "    root: /some/other/directory/my/custom/suffix\n"
 "  build_stage:\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage"
+"  - $state_home/stage"
 msgstr ""
 
-#: ../../../configuration.rst:388
+#: ../../../configuration.rst:402
 msgid "Similarly, ``+:`` can be used to *prepend* to a path or name:"
 msgstr ""
 
-#: ../../../configuration.rst:390
+#: ../../../configuration.rst:404
 msgid ""
 "config:\n"
 "  install_tree:\n"
 "    root+: /my/custom/suffix/"
 msgstr ""
 
-#: ../../../configuration.rst:406
+#: ../../../configuration.rst:420
 msgid "Overriding configuration values"
 msgstr ""
 
-#: ../../../configuration.rst:408
+#: ../../../configuration.rst:422
 msgid ""
 "Above, the user ``config.yaml`` only overrides specific settings in the "
 "default ``config.yaml``. Sometimes, it is useful to *completely* override "
@@ -630,20 +653,20 @@ msgid ""
 "of a key in a configuration file. For example:"
 msgstr ""
 
-#: ../../../configuration.rst:413
+#: ../../../configuration.rst:427
 msgid ""
 "config::\n"
 "  install_tree:\n"
 "    root: /some/other/directory"
 msgstr ""
 
-#: ../../../configuration.rst:422
+#: ../../../configuration.rst:436
 msgid ""
 "Spack will ignore all lower-precedence configuration under the ``config::`` "
 "section:"
 msgstr ""
 
-#: ../../../configuration.rst:424
+#: ../../../configuration.rst:438
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -651,46 +674,46 @@ msgid ""
 "    root: /some/other/directory"
 msgstr ""
 
-#: ../../../configuration.rst:431
+#: ../../../configuration.rst:445
 msgid "Similarly,"
 msgstr ""
 
-#: ../../../configuration.rst:433
+#: ../../../configuration.rst:447
 msgid ""
 "config:\n"
 "  install_tree::\n"
 "    root: /some/other/directory"
 msgstr ""
 
-#: ../../../configuration.rst:442
+#: ../../../configuration.rst:456
 msgid ""
 "Will override all config settings within the ``install_tree`` sub-section."
 msgstr ""
 
-#: ../../../configuration.rst:446
+#: ../../../configuration.rst:460
 msgid "List-valued settings"
 msgstr ""
 
-#: ../../../configuration.rst:448
+#: ../../../configuration.rst:462
 msgid ""
 "Let's revisit the ``config.yaml`` example one more time. The ``build_stage`` "
 "setting's value is an ordered list of directories:"
 msgstr ""
 
-#: ../../../configuration.rst:451
+#: ../../../configuration.rst:465
 msgid ""
 "config:\n"
 "  build_stage:\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage"
+"  - $state_home/stage"
 msgstr ""
 
-#: ../../../configuration.rst:461
+#: ../../../configuration.rst:475
 msgid ""
 "Suppose the user configuration adds its *own* list of ``build_stage`` paths:"
 msgstr ""
 
-#: ../../../configuration.rst:463
+#: ../../../configuration.rst:477
 msgid ""
 "config:\n"
 "  build_stage:\n"
@@ -698,15 +721,15 @@ msgid ""
 "  - ~/mystage"
 msgstr ""
 
-#: ../../../configuration.rst:473
+#: ../../../configuration.rst:487
 msgid ""
 "Spack will first look at the paths in the defaults ``config.yaml``, then the "
-"paths in the user's ``~/.spack/config.yaml``. The list in the higher-"
+"paths in the user's ``~/.config/spack/config.yaml``. The list in the higher-"
 "precedence scope is *prepended* to the defaults. ``spack config get config`` "
 "shows the result:"
 msgstr ""
 
-#: ../../../configuration.rst:477
+#: ../../../configuration.rst:491
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -716,17 +739,17 @@ msgid ""
 "  - /lustre-scratch/$user/spack\n"
 "  - ~/mystage\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage"
+"  - $state_home/stage"
 msgstr ""
 
-#: ../../../configuration.rst:491
+#: ../../../configuration.rst:505
 msgid ""
 "As in :ref:`config-overrides`, the higher-precedence scope can *completely* "
 "override the lower-precedence scope using ``::``. So if the user config "
 "looked like this:"
 msgstr ""
 
-#: ../../../configuration.rst:494
+#: ../../../configuration.rst:508
 msgid ""
 "config:\n"
 "  build_stage::\n"
@@ -734,11 +757,11 @@ msgid ""
 "  - ~/mystage"
 msgstr ""
 
-#: ../../../configuration.rst:505
+#: ../../../configuration.rst:519
 msgid "The merged configuration would look like this:"
 msgstr ""
 
-#: ../../../configuration.rst:507
+#: ../../../configuration.rst:521
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -749,11 +772,11 @@ msgid ""
 "    - ~/mystage"
 msgstr ""
 
-#: ../../../configuration.rst:522
+#: ../../../configuration.rst:536
 msgid "Config File Variables"
 msgstr ""
 
-#: ../../../configuration.rst:524
+#: ../../../configuration.rst:538
 msgid ""
 "Spack understands several variables which can be used in config file paths "
 "wherever they appear. There are three sets of these variables: Spack-"
@@ -763,113 +786,127 @@ msgid ""
 "of the path with ``~`` or ``~user``."
 msgstr ""
 
-#: ../../../configuration.rst:530
+#: ../../../configuration.rst:544
 msgid "Spack-specific variables"
 msgstr ""
 
-#: ../../../configuration.rst:532
+#: ../../../configuration.rst:546
 msgid "Spack understands over a dozen special variables. These are:"
 msgstr ""
 
-#: ../../../configuration.rst:535
+#: ../../../configuration.rst:549
 msgid ""
 "``$env``: name of the currently active :ref:`environment <environments>`"
 msgstr ""
 
-#: ../../../configuration.rst:536
+#: ../../../configuration.rst:550
 msgid "``$spack``: path to the prefix of this Spack installation"
 msgstr ""
 
-#: ../../../configuration.rst:537
+#: ../../../configuration.rst:551
 msgid ""
-"``$tempdir``: default system temporary directory (as specified in Python's "
-"`tempfile.tempdir <https://docs.python.org/2/library/tempfile.html#tempfile."
-"tempdir>`_ variable."
+"``$spack_instance_id``: hash distinguishing co-installed Spack instances"
 msgstr ""
 
-#: ../../../configuration.rst:538
+#: ../../../configuration.rst:552
+msgid "``$data_home``: the selected ``config:locations:data`` path"
+msgstr ""
+
+#: ../../../configuration.rst:553
+msgid "``$state_home``: the selected ``config:locations:state`` path"
+msgstr ""
+
+#: ../../../configuration.rst:554
+msgid "``$cache_home``: the selected ``config:locations:cache`` path"
+msgstr ""
+
+#: ../../../configuration.rst:555
+msgid ""
+"``$tempdir``: default system temporary directory (as specified in Python's "
+"`tempfile.tempdir <https://docs.python.org/2/library/"
+"tempfile.html#tempfile.tempdir>`_ variable."
+msgstr ""
+
+#: ../../../configuration.rst:556
 msgid "``$user``: name of the current user"
 msgstr ""
 
-#: ../../../configuration.rst:539
-msgid ""
-"``$user_cache_path``: user cache directory (``~/.spack`` unless :ref:"
-"`overridden <local-config-overrides>`)"
+#: ../../../configuration.rst:557
+msgid "``$user_cache_path``: legacy alias for ``$cache_home``"
 msgstr ""
 
-#: ../../../configuration.rst:540
+#: ../../../configuration.rst:558
 msgid ""
 "``$architecture``: the architecture triple of the current host, as detected "
 "by Spack."
 msgstr ""
 
-#: ../../../configuration.rst:541
+#: ../../../configuration.rst:559
 msgid "``$arch``: alias for ``$architecture``."
 msgstr ""
 
-#: ../../../configuration.rst:542
+#: ../../../configuration.rst:560
 msgid "``$platform``: the platform of the current host, as detected by Spack."
 msgstr ""
 
-#: ../../../configuration.rst:543
+#: ../../../configuration.rst:561
 msgid ""
 "``$operating_system``: the operating system of the current host, as detected "
 "by the ``distro`` Python module."
 msgstr ""
 
-#: ../../../configuration.rst:544
+#: ../../../configuration.rst:562
 msgid "``$os``: alias for ``$operating_system``."
 msgstr ""
 
-#: ../../../configuration.rst:545
+#: ../../../configuration.rst:563
 msgid ""
-"``$target``: the ISA target for the current host, as detected by ArchSpec. E."
-"g. ``skylake`` or ``neoverse-n1``."
+"``$target``: the ISA target for the current host, as detected by ArchSpec. "
+"E.g. ``skylake`` or ``neoverse-n1``."
 msgstr ""
 
-#: ../../../configuration.rst:548
+#: ../../../configuration.rst:566
 msgid ""
 "``$target_family``. The target family for the current host, as detected by "
 "ArchSpec. E.g. ``x86_64`` or ``aarch64``."
 msgstr ""
 
-#: ../../../configuration.rst:552
+#: ../../../configuration.rst:570
 msgid "``$date``: the current date in the format YYYY-MM-DD"
 msgstr ""
 
-#: ../../../configuration.rst:553
+#: ../../../configuration.rst:571
 msgid ""
 "``$spack_short_version``: the Spack version truncated to the first "
 "components."
 msgstr ""
 
-#: ../../../configuration.rst:556
+#: ../../../configuration.rst:574
 msgid ""
 "Note that, as with shell variables, you can write these as ``$varname`` or "
-"with braces to distinguish the variable from surrounding characters: "
-"``${varname}``. Their names are also case insensitive, meaning that "
-"``$SPACK`` works just as well as ``$spack``. These special variables are "
-"substituted first, so any environment variables with the same name will not "
-"be used."
+"with braces to distinguish the variable from surrounding characters: ``$"
+"{varname}``. Their names are also case insensitive, meaning that ``$SPACK`` "
+"works just as well as ``$spack``. These special variables are substituted "
+"first, so any environment variables with the same name will not be used."
 msgstr ""
 
-#: ../../../configuration.rst:561
+#: ../../../configuration.rst:579
 msgid "Environment variables"
 msgstr ""
 
-#: ../../../configuration.rst:563
+#: ../../../configuration.rst:581
 msgid ""
 "After Spack-specific variables are evaluated, environment variables are "
-"expanded. These are formatted like Spack-specific variables, e.g., "
-"``${varname}``. You can use this to insert environment variables in your "
-"Spack configuration."
+"expanded. These are formatted like Spack-specific variables, e.g., ``$"
+"{varname}``. You can use this to insert environment variables in your Spack "
+"configuration."
 msgstr ""
 
-#: ../../../configuration.rst:568
+#: ../../../configuration.rst:586
 msgid "User home directories"
 msgstr ""
 
-#: ../../../configuration.rst:570
+#: ../../../configuration.rst:588
 msgid ""
 "Spack performs Unix-style tilde expansion on paths in configuration files. "
 "This means that tilde (``~``) will expand to the current user's home "
@@ -878,18 +915,18 @@ msgid ""
 "it."
 msgstr ""
 
-#: ../../../configuration.rst:577
+#: ../../../configuration.rst:595
 msgid "Environment Modifications"
 msgstr ""
 
-#: ../../../configuration.rst:579
+#: ../../../configuration.rst:597
 msgid ""
 "Spack allows users to prescribe custom environment modifications in a few "
 "places within its configuration files. Every time these modifications are "
 "allowed, they are specified as a dictionary, like in the following example:"
 msgstr ""
 
-#: ../../../configuration.rst:582
+#: ../../../configuration.rst:600
 msgid ""
 "environment:\n"
 "  set:\n"
@@ -901,7 +938,7 @@ msgid ""
 "    PATH: \"/new/bin/dir\""
 msgstr ""
 
-#: ../../../configuration.rst:593
+#: ../../../configuration.rst:611
 msgid ""
 "The possible actions that are permitted are ``set``, ``unset``, "
 "``append_path``, ``prepend_path``, and finally ``remove_path``. They all "
@@ -911,34 +948,34 @@ msgid ""
 "these modifications."
 msgstr ""
 
-#: ../../../configuration.rst:598
+#: ../../../configuration.rst:616
 msgid "Seeing Spack's Configuration"
 msgstr ""
 
-#: ../../../configuration.rst:600
+#: ../../../configuration.rst:618
 msgid ""
 "With so many scopes overriding each other, it can sometimes be difficult to "
 "understand what Spack's final configuration looks like."
 msgstr ""
 
-#: ../../../configuration.rst:602
+#: ../../../configuration.rst:620
 msgid ""
 "Spack provides two useful ways to view the final \"merged\" version of any "
 "configuration file: ``spack config get`` and ``spack config blame``."
 msgstr ""
 
-#: ../../../configuration.rst:607
+#: ../../../configuration.rst:625
 msgid "``spack config get``"
 msgstr ""
 
-#: ../../../configuration.rst:609
+#: ../../../configuration.rst:627
 msgid ""
 "``spack config get`` shows a fully merged configuration file, taking into "
 "account all scopes. For example, to see the fully merged ``config.yaml``, "
 "you can type:"
 msgstr ""
 
-#: ../../../configuration.rst:612
+#: ../../../configuration.rst:630
 msgid ""
 "$ spack config get config\n"
 "config:\n"
@@ -948,43 +985,42 @@ msgid ""
 "  dirty: false\n"
 "  build_jobs: 8\n"
 "  install_tree:\n"
-"    root: $spack/opt/spack\n"
+"    root: $data_home/installs\n"
 "  template_dirs:\n"
 "  - $spack/templates\n"
 "  directory_layout: {architecture}/{compiler.name}-{compiler.version}/{name}-"
 "{version}-{hash}\n"
 "  build_stage:\n"
 "  - $tempdir/$user/spack-stage\n"
-"  - ~/.spack/stage\n"
-"  - $spack/var/spack/stage\n"
-"  source_cache: $spack/var/spack/cache\n"
-"  misc_cache: ~/.spack/cache\n"
+"  - $state_home/stage\n"
+"  source_cache: $data_home/downloads\n"
+"  misc_cache: $cache_home/$spack_instance_id/cache\n"
 "  locks: true"
 msgstr ""
 
-#: ../../../configuration.rst:634
+#: ../../../configuration.rst:651
 msgid "Likewise, this will show the fully merged ``packages.yaml``:"
 msgstr ""
 
-#: ../../../configuration.rst:636
+#: ../../../configuration.rst:653
 msgid "$ spack config get packages"
 msgstr ""
 
-#: ../../../configuration.rst:640
+#: ../../../configuration.rst:657
 msgid ""
 "You can use this in conjunction with the ``-C`` / ``--config-scope`` "
 "argument to see how your scope will affect Spack's configuration:"
 msgstr ""
 
-#: ../../../configuration.rst:642
+#: ../../../configuration.rst:659
 msgid "$ spack -C /path/to/my/scope config get packages"
 msgstr ""
 
-#: ../../../configuration.rst:650
+#: ../../../configuration.rst:667
 msgid "``spack config blame``"
 msgstr ""
 
-#: ../../../configuration.rst:652
+#: ../../../configuration.rst:669
 msgid ""
 "``spack config blame`` functions much like ``spack config get``, but it "
 "shows exactly which configuration file each setting came from. If you do not "
@@ -992,7 +1028,7 @@ msgid ""
 "down the source of the configuration:"
 msgstr ""
 
-#: ../../../configuration.rst:655
+#: ../../../configuration.rst:672
 msgid ""
 "$ spack --insecure -C ./my-scope -C ./my-scope-2 config blame config\n"
 "==> Warning: You asked for --insecure. Will NOT check SSL certificates.\n"
@@ -1011,17 +1047,15 @@ msgid ""
 "/home/myuser/spack/etc/spack/defaults/config.yaml:49    build_stage:\n"
 "/home/myuser/spack/etc/spack/defaults/config.yaml:50    - $tempdir/$user/"
 "spack-stage\n"
-"/home/myuser/spack/etc/spack/defaults/config.yaml:51    - ~/.spack/stage\n"
-"/home/myuser/spack/etc/spack/defaults/config.yaml:52    - $spack/var/spack/"
-"stage\n"
-"/home/myuser/spack/etc/spack/defaults/config.yaml:57    source_cache: $spack/"
-"var/spack/cache\n"
-"/home/myuser/spack/etc/spack/defaults/config.yaml:62    misc_cache: ~/.spack/"
-"cache\n"
+"/home/myuser/spack/etc/spack/defaults/config.yaml:51    - $state_home/stage\n"
+"/home/myuser/spack/etc/spack/defaults/config.yaml:57    source_cache: "
+"$data_home/downloads\n"
+"/home/myuser/spack/etc/spack/defaults/config.yaml:62    misc_cache: "
+"$cache_home/$spack_instance_id/cache\n"
 "/home/myuser/spack/etc/spack/defaults/config.yaml:86    locks: True"
 msgstr ""
 
-#: ../../../configuration.rst:677
+#: ../../../configuration.rst:693
 msgid ""
 "You can see above that the ``build_jobs`` and ``debug`` settings are built-"
 "in and are not overridden by a configuration file. The ``verify_ssl`` "
@@ -1031,11 +1065,11 @@ msgid ""
 "the default configuration files that ship with Spack."
 msgstr ""
 
-#: ../../../configuration.rst:684
+#: ../../../configuration.rst:700
 msgid "Overriding Local Configuration"
 msgstr ""
 
-#: ../../../configuration.rst:686
+#: ../../../configuration.rst:702
 msgid ""
 "Spack's ``system`` and ``user`` scopes provide ways for administrators and "
 "users to set global defaults for all Spack instances, but for use cases "
@@ -1045,166 +1079,299 @@ msgid ""
 "continuous integration environment."
 msgstr ""
 
-#: ../../../configuration.rst:689
+#: ../../../configuration.rst:705
 msgid ""
-"Spack also, by default, keeps various caches and user data in ``~/.spack``, "
-"but users may want to override these locations."
+"Spack also, by default, keeps various caches and user data in XDG-compliant "
+"locations under ``~/.local/share/spack``, ``~/.local/state/spack``, and "
+"``~/.cache/spack``, but users may want to override these locations. "
+"See :ref:`where_spack_writes_data` for details."
 msgstr ""
 
-#: ../../../configuration.rst:691
+#: ../../../configuration.rst:708
 msgid ""
 "Spack provides three environment variables that allow you to override or opt "
 "out of configuration locations:"
 msgstr ""
 
-#: ../../../configuration.rst:695
+#: ../../../configuration.rst:713
 msgid ""
-"Override the path to use for the ``user`` scope (``~/.spack`` by default)."
+"Override the path to use for the ``user`` scope (``~/.config/spack`` by "
+"default). ``SPACK_USER_CONFIG_PATH`` is the name this variable had before "
+"Spack 1.3 and is still honored, at lower precedence than "
+"``SPACK_CONFIG_HOME``."
 msgstr ""
 
-#: ../../../configuration.rst:699
+#: ../../../configuration.rst:718
 msgid ""
 "Override the path to use for the ``system`` scope (``/etc/spack`` by "
 "default)."
 msgstr ""
 
-#: ../../../configuration.rst:703
+#: ../../../configuration.rst:722
 msgid ""
 "Set this environment variable to completely disable **both** the system and "
 "user configuration directories. Spack will then only consider its own "
-"defaults and ``site`` configuration locations."
+"defaults and ``site`` configuration locations (including the ``spack``, "
+"``layout``, and ``isolate`` scopes)."
 msgstr ""
 
-#: ../../../configuration.rst:706
-msgid "And one that allows you to move the default cache location:"
-msgstr ""
-
-#: ../../../configuration.rst:710
+#: ../../../configuration.rst:726
 msgid ""
-"Override the default path to use for user data (misc_cache, tests, reports, "
-"etc.)"
+"And three that move the default data locations, as the first candidates in "
+"``config:locations`` (see :ref:`locations_config`):"
 msgstr ""
 
-#: ../../../configuration.rst:712
+#: ../../../configuration.rst:732
 msgid ""
-"With these settings, if you want to isolate Spack in a CI environment, you "
-"can do this:"
+"Override ``$data_home``, ``$state_home`` and ``$cache_home`` respectively "
+"(``~/.local/share/spack``, ``~/.local/state/spack`` and ``~/.cache/spack`` "
+"by default). The XDG variables ``XDG_DATA_HOME``, ``XDG_STATE_HOME`` and "
+"``XDG_CACHE_HOME`` (with ``/spack`` appended) are honored at lower "
+"precedence, as is ``XDG_CONFIG_HOME`` for the ``user`` scope. A leading "
+"``~`` is expanded; a relative path is an error."
 msgstr ""
 
-#: ../../../configuration.rst:714
+#: ../../../configuration.rst:738
 msgid ""
-"$ export SPACK_DISABLE_LOCAL_CONFIG=true\n"
-"$ export SPACK_USER_CACHE_PATH=/tmp/spack"
+"Before Spack 1.3, the location of all per-user data (``~/.spack`` by "
+"default). Still honored as a candidate for ``$cache_home`` only, below "
+"``SPACK_CACHE_HOME``: it no longer moves the bootstrap store, package "
+"repositories or test stages, which follow ``$state_home`` and ``$data_home``."
 msgstr ""
 
-#: ../../../configuration.rst:721
-msgid "``spack isolate``"
+#: ../../../configuration.rst:742
+msgid "Isolating Spack instances"
 msgstr ""
 
-#: ../../../configuration.rst:723
+#: ../../../configuration.rst:744
+msgid ""
+"If you want your spack instance to be completely independent of any others "
+"on the system (avoiding sharing of config or caches), then you can use "
+"``spack isolate`` (described later) - which handles all components - or by "
+"modifying environment variables and editing config."
+msgstr ""
+
+#: ../../../configuration.rst:747
+msgid "Using ``spack isolate``"
+msgstr ""
+
+#: ../../../configuration.rst:749
 msgid ""
 "``spack isolate --path ISO_PATH`` provides a mechanism for isolating a "
-"single spack instance from ``~/.spack``. It modifies the current Spack "
-"instance by setting the ``user`` scope to use ``ISO_PATH`` and creating an "
-"``isolate`` scope below the ``site`` scope that moves caches and stages that "
-"usually default to ``~/.spack`` to ``ISO_PATH`` instead. This facilitates "
+"single Spack instance from the user's home directory (configs in ``~/.config/"
+"spack`` and resources in ``~/.local/share/spack``, ``~/.local/state/spack``, "
+"and ``~/.cache/spack``). It modifies the current Spack instance by "
+"redirecting the ``user`` scope and resources into ``ISO_PATH``. This is "
+"implemented through configuration scopes, so higher-precedence scopes can "
+"override the generated settings for individual resources. This facilitates "
 "working with many independent Spack instances without worrying about "
 "overlapping configuration. ``spack isolate --undo`` reverts the changes to "
 "Spack made by ``spack isolate``."
 msgstr ""
 
-#: ../../../configuration.rst:728
+#: ../../../configuration.rst:755
 msgid ""
-"``spack isolate --self`` is a shortcut that isolates Spack to its own prefix."
+"``spack isolate --self`` is a shortcut that isolates Spack to its own "
+"prefix: configuration added with ``spack config add`` and other config "
+"modifying commands goes to ``$spack/etc/spack/isolate/user/``, and data "
+"normally written to the home directory is written to ``$spack/isolate/``."
 msgstr ""
 
-#: ../../../configuration.rst:730
+#: ../../../configuration.rst:757
 msgid ""
-"Currently, ``spack isolate`` is a best-effort approach to isolation of a "
-"Spack instance. The default location Spack uses for cloning Git based "
-"package repositories can only be configured by the ``SPACK_USER_CACHE_PATH`` "
-"environment variable (see :ref:`automatic-repo-cloning`). ``spack isolate --"
-"path ISO_PATH`` will explicitly set the destination of repositories that it "
-"knows about when invoked to a subdirectory of ``ISO_PATH``; however, newly "
-"added repositories without an explicit destination will be cloned to ``~/."
-"spack``. To avoid this, either explicitly set ``SPACK_USER_CACHE_PATH`` or "
-"explicitly set the destination of newly added repositories to a different "
-"location (see :ref:`customizing-clone-location`). Furthermore, since ``spack "
-"isolate`` uses the user scope for isolation, setting "
-"``SPACK_DISABLE_LOCAL_CONFIG`` will prevent future configuration changes "
-"from taking place in the isolated scope. You should unset this variable when "
-"using ``spack isolate``"
+"Concretely, ``spack isolate`` writes a scope in ``$spack/etc/spack/isolate/"
+"`` whose ``include.yaml`` *replaces* the standard list of included scopes "
+"(see :ref:`include-yaml`) with:"
 msgstr ""
 
-#: ../../../configuration.rst:739
+#: ../../../configuration.rst:759
 msgid ""
-"This is an experimental feature that will be overhauled in v1.3, which will "
-"have big changes to how Spack is configured to store data and permit a more "
-"robust implementation."
+"``user``: ``ISO_PATH`` (or ``$spack/etc/spack/isolate/user`` for ``--"
+"self``), writable;"
 msgstr ""
 
-#: ../../../configuration.rst:744
+#: ../../../configuration.rst:760
+msgid "``isolate_layout``: ``$spack/etc/spack/isolate/layout``, generated;"
+msgstr ""
+
+#: ../../../configuration.rst:761
+msgid ""
+"``layout``: ``$spack/etc/spack/layout``, generated by the :ref:`migration "
+"<where_spack_writes_data>` if any."
+msgstr ""
+
+#: ../../../configuration.rst:763
+msgid ""
+"The ``site`` and ``system`` scopes are not included, and "
+"``SPACK_DISABLE_LOCAL_CONFIG`` has no effect on the isolated ``user`` scope. "
+"The generated ``config.yaml`` sets ``config:locations:data|state|cache`` to "
+"``ISO_PATH``. If the file ``ISO_PATH/config.yaml`` already exists or the "
+"config requires migration information for resources from a pre-1.3 Spack, "
+"the ``config.yaml`` is written into the ``isolate_layout`` scope. If the "
+"path ``ISO_PATH`` is clean, the ``config.yaml`` is written into the new "
+"``user`` scope to make it easier to customize."
+msgstr ""
+
+#: ../../../configuration.rst:770
+msgid ""
+"For an upgraded older Spack instance (pre-1.3), installs, environments, GPG "
+"keys, and licenses in their pre-1.3 locations inside ``$spack`` (``opt/"
+"spack``, ``var/spack/environments``, ``opt/spack/gpg``, ``var/spack/gpg``, "
+"``etc/spack/licenses``) are not moved to the isolate path; running ``spack "
+"isolate`` as the first command after updating does not ask about migrating "
+"them, and an isolated instance never does. Instead, the generated "
+"configuration points at them where they are, in ``isolate_layout`` if no "
+"migration decision had been recorded, or in the migration's own ``layout`` "
+"scope otherwise. ``spack isolate --undo`` removes only the isolate scope; if "
+"the instance holds such resources and no migration decision was recorded, "
+"the next command asks."
+msgstr ""
+
+#: ../../../configuration.rst:774
+msgid ""
+"Because ``spack isolate`` runs with the new default locations, it does not "
+"see an un-migrated ``~/.spack`` or the old environments of the instance."
+msgstr ""
+
+#: ../../../configuration.rst:776
+msgid ""
+"**Upgrading an isolation made with Spack 1.2 or earlier.** The old ``spack "
+"isolate`` edited the tracked file ``$spack/etc/spack/include.yaml``, which "
+"``git pull`` refuses to overwrite. Either undo the isolation with the old "
+"Spack first (``spack isolate --undo``, which also deletes a ``--self`` "
+"target), or keep the target and run ``git checkout etc/spack/include.yaml`` "
+"before pulling, then re-create the isolation with"
+msgstr ""
+
+#: ../../../configuration.rst:780
+msgid ""
+"$ spack isolate --path ISO_PATH --reuse-old\n"
+"$ spack isolate --self --reuse-old"
+msgstr ""
+
+#: ../../../configuration.rst:785
+msgid ""
+"``--reuse-old`` accepts an existing target and leaves the ``config.yaml``, "
+"``repos.yaml`` and ``bootstrap.yaml`` in it byte for byte intact (writing "
+"the generated locations to ``isolate_layout`` instead), so that explicit "
+"repository destinations and other settings from the old isolation keep "
+"applying. It cannot be combined with ``--overwrite``, which deletes and "
+"replaces an existing target."
+msgstr ""
+
+#: ../../../configuration.rst:789
+msgid "With default config and environment variables"
+msgstr ""
+
+#: ../../../configuration.rst:791
+msgid ""
+"$ export SPACK_DISABLE_LOCAL_CONFIG=true\n"
+"$ export SPACK_DATA_HOME=/path1\n"
+"$ export SPACK_STATE_HOME=/path2\n"
+"$ export SPACK_CACHE_HOME=/path3\n"
+"# path1/2/3 can all be the same"
+msgstr ""
+
+#: ../../../configuration.rst:800
+msgid "With config"
+msgstr ""
+
+#: ../../../configuration.rst:802
+msgid ""
+"$ spack config get config\n"
+"config:\n"
+"  locations:\n"
+"    data: path1\n"
+"    state: path2\n"
+"    cache: path3\n"
+"    # path1/2/3 can all be the same\n"
+"\n"
+"$ cat etc/spack/include.yaml\n"
+"# Override this list to remove the isolate scope\n"
+"include: []"
+msgstr ""
+
+#: ../../../configuration.rst:816
+msgid ""
+"This is effectively what ``spack isolate`` does, but you can exert more "
+"control over specifics (e.g. by only isolating specific components, or "
+"isolating them to different directories)."
+msgstr ""
+
+#: ../../../configuration.rst:821
 msgid "Other environment variables"
 msgstr ""
 
-#: ../../../configuration.rst:746
+#: ../../../configuration.rst:823
 msgid ""
 "A handful of additional environment variables influence Spack's runtime "
 "behavior:"
 msgstr ""
 
-#: ../../../configuration.rst:750
+#: ../../../configuration.rst:827
 msgid ""
 "Set by ``setup-env.sh`` (and friends) to the root of the Spack checkout. "
 "Used in shell integrations and may be referenced by users in paths such as "
-"``$SPACK_ROOT/var/spack/environments``."
+"``$SPACK_ROOT/etc/spack``."
 msgstr ""
 
-#: ../../../configuration.rst:756
+#: ../../../configuration.rst:833
 msgid ""
 "The Python interpreter ``bin/spack`` should use. If unset, ``bin/spack`` "
 "searches ``python3``, ``python``, then ``python2``."
 msgstr ""
 
-#: ../../../configuration.rst:761
+#: ../../../configuration.rst:838
 msgid ""
 "Set by ``spack env activate`` to the path of the active environment. Unset "
 "by ``spack env deactivate``. Read by Spack itself and useful for shell "
-"prompts and scripts."
+"prompts and scripts. If it names the pre-1.3 location of a :ref:`migrated "
+"environment <migrated-environments>`, Spack uses the migrated copy."
 msgstr ""
 
-#: ../../../configuration.rst:767
+#: ../../../configuration.rst:846
 msgid ""
 "Controls ANSI color output: ``auto`` (default), ``always``, or ``never``."
 msgstr ""
 
-#: ../../../configuration.rst:771
+#: ../../../configuration.rst:850
 msgid ""
 "When set, Spack prints a Python traceback for every exception (equivalent to "
 "passing ``--backtrace`` / ``-t`` on the command line)."
 msgstr ""
 
-#: ../../../configuration.rst:776
+#: ../../../configuration.rst:855
 msgid ""
 "When set, Spack adds a stack trace to every printed ``tty`` statement "
 "(equivalent to passing ``--stacktrace`` on the command line)."
 msgstr ""
 
-#: ../../../configuration.rst:781
+#: ../../../configuration.rst:860
 msgid ""
 "Override the GnuPG home directory used by ``spack gpg`` and buildcache "
-"signing. Defaults to ``$spack/opt/spack/gpg``."
+"signing. When unset, Spack uses ``config:gpg_path``, which defaults to "
+"``$data_home/gpg``. When set, the :ref:`migration <where_spack_writes_data>` "
+"of a pre-1.3 instance leaves its GPG data in the legacy locations under "
+"``$spack``."
 msgstr ""
 
-#: ../../../configuration.rst:787
+#: ../../../configuration.rst:869
+msgid ""
+"Set to ``1`` or ``true`` to approve the :ref:`migration "
+"<where_spack_writes_data>` of a pre-1.3 instance's environments, GPG data "
+"and licenses without a prompt, e.g. in scripts. Any other value does not "
+"approve."
+msgstr ""
+
+#: ../../../configuration.rst:876
 msgid ""
 "Override the ``grep`` binary used by ``spack pkg grep``. Useful for "
 "substituting a faster alternative such as ``ripgrep`` or ``ugrep``."
 msgstr ""
 
-#: ../../../configuration.rst:53 ../../../configuration.rst:126
-#: ../../../configuration.rst:211 ../../../configuration.rst:254
-#: ../../../configuration.rst:290
+#: ../../../configuration.rst:53 ../../../configuration.rst:140
+#: ../../../configuration.rst:225 ../../../configuration.rst:268
+#: ../../../configuration.rst:304
 msgid "scope"
 msgstr ""
 
@@ -1224,26 +1391,26 @@ msgstr ""
 msgid "user"
 msgstr ""
 
-#: ../../../configuration.rst:126
+#: ../../../configuration.rst:140
 msgid "custom"
 msgstr ""
 
-#: ../../../configuration.rst:211
+#: ../../../configuration.rst:225
 msgid "plugin"
 msgstr ""
 
-#: ../../../configuration.rst:254
+#: ../../../configuration.rst:268
 msgid "platform-specific"
 msgstr ""
 
-#: ../../../configuration.rst:290
+#: ../../../configuration.rst:304
 msgid "precedence"
 msgstr ""
 
-#: ../../../configuration.rst:400
+#: ../../../configuration.rst:414
 msgid "config override"
 msgstr ""
 
-#: ../../../configuration.rst:400
+#: ../../../configuration.rst:414
 msgid ":: (config override)"
 msgstr ""
